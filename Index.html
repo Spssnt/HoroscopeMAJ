@@ -37,7 +37,7 @@
       font-size: 1rem;
       margin-bottom: 18px;
       line-height: 1.5;
-      min-height: 100px; /* espace pour éviter saut à l’affichage */
+      min-height: 100px;
     }
     .quote {
       font-style: italic;
@@ -56,37 +56,25 @@
   </div>
 
   <script>
-    // 📆 Date du jour en français
     const date = new Date();
     document.getElementById("date").innerText = date.toLocaleDateString('fr-FR', {
       weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
     });
 
-    // 🔮 Récupération et traduction de l’horoscope anglais en français
     fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://ohmanda.com/api/horoscope/libra/'))
       .then(res => res.json())
       .then(data => {
-        // Traduire avec LibreTranslate
-        return fetch('https://libretranslate.de/translate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            q: data.horoscope,
-            source: 'en',
-            target: 'fr',
-            format: 'text'
-          })
-        });
+        return fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fr&dt=t&q=${encodeURIComponent(data.horoscope)}`);
       })
       .then(res => res.json())
       .then(translated => {
-        document.getElementById("horoscope").innerText = translated.translatedText;
+        const translatedText = translated[0].map(item => item[0]).join('');
+        document.getElementById("horoscope").innerText = translatedText;
       })
       .catch(() => {
         document.getElementById("horoscope").innerText = "Impossible de charger l'horoscope aujourd'hui.";
       });
 
-    // ✨ Citation aléatoire
     const quotes = [
       "« Ce que vous cherchez vous cherche. » – Rumi",
       "« L'équilibre est dans l'harmonie entre le cœur et l'esprit. »",

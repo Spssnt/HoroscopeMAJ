@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Horoscope Balance</title>
   <style>
     body {
@@ -25,8 +25,8 @@
       text-align: center;
     }
     .emoji {
-      font-size: 60px;
-      margin-bottom: 10px;
+      font-size: 50px;
+      margin-bottom: 8px;
     }
     .date {
       font-size: 0.95rem;
@@ -50,32 +50,25 @@
     <div class="emoji">♎</div>
     <h2>Horoscope Balance</h2>
     <div class="date" id="date"></div>
-    <p class="horoscope" id="horoscope">Chargement...</p>
+    <div class="horoscope" id="horoscope">Chargement...</div>
     <div class="quote" id="quote"></div>
   </div>
 
   <script>
-    // 📅 Date du jour
+    // 📆 Date du jour
     const date = new Date();
-    document.getElementById("date").textContent = date.toLocaleDateString('fr-FR', {
+    document.getElementById("date").innerText = date.toLocaleDateString('fr-FR', {
       weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
     });
 
-    // 🔮 Horoscope du jour depuis API via proxy
-    fetch('https://api.allorigins.win/raw?url=https://mydailyhoroscope.org/horoscope.php?sign=libra')
-      .then(response => response.text())
-      .then(html => {
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(html, 'text/html');
-        const p = doc.querySelector('div.main-horoscope p');
-        if (p) {
-          document.getElementById('horoscope').innerText = p.innerText.trim();
-        } else {
-          document.getElementById('horoscope').innerText = "Impossible de charger l'horoscope.";
-        }
+    // 🔮 Horoscope via API + proxy
+    fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://ohmanda.com/api/horoscope/libra/'))
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("horoscope").innerText = data.horoscope;
       })
       .catch(() => {
-        document.getElementById('horoscope').innerText = "Erreur de chargement.";
+        document.getElementById("horoscope").innerText = "Impossible de charger l'horoscope aujourd'hui.";
       });
 
     // ✨ Citation aléatoire
@@ -86,7 +79,8 @@
       "« En tant que Balance, ta mission est d'apaiser, mais pas de t'oublier. »",
       "« Chaque jour est un miroir de ton propre rayonnement. »"
     ];
-    document.getElementById('quote').textContent = quotes[Math.floor(Math.random() * quotes.length)];
+    document.getElementById("quote").textContent =
+      quotes[Math.floor(Math.random() * quotes.length)];
   </script>
 </body>
 </html>

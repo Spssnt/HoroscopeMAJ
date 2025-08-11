@@ -37,6 +37,7 @@
       font-size: 1rem;
       margin-bottom: 18px;
       line-height: 1.5;
+      min-height: 100px; /* espace pour éviter saut à l’affichage */
     }
     .quote {
       font-style: italic;
@@ -55,17 +56,31 @@
   </div>
 
   <script>
-    // 📆 Date du jour
+    // 📆 Date du jour en français
     const date = new Date();
     document.getElementById("date").innerText = date.toLocaleDateString('fr-FR', {
       weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
     });
 
-    // 🔮 Horoscope via API + proxy
+    // 🔮 Récupération et traduction de l’horoscope anglais en français
     fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://ohmanda.com/api/horoscope/libra/'))
       .then(res => res.json())
       .then(data => {
-        document.getElementById("horoscope").innerText = data.horoscope;
+        // Traduire avec LibreTranslate
+        return fetch('https://libretranslate.de/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            q: data.horoscope,
+            source: 'en',
+            target: 'fr',
+            format: 'text'
+          })
+        });
+      })
+      .then(res => res.json())
+      .then(translated => {
+        document.getElementById("horoscope").innerText = translated.translatedText;
       })
       .catch(() => {
         document.getElementById("horoscope").innerText = "Impossible de charger l'horoscope aujourd'hui.";
